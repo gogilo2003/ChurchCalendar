@@ -1,0 +1,132 @@
+---
+id: 21b79dd9-3bd1-4dde-982b-5ab7b28228f1
+---
+erDiagram
+
+    LITURGICAL_CYCLES ||--o{ CHURCH_YEARS : has
+    LITURGICAL_CYCLES ||--o{ CALENDAR_DAYS : "optional override"
+    LITURGICAL_CYCLES ||--o{ CALENDAR_DATES : applies_to
+    LITURGICAL_CYCLES ||--o{ READING_SETS : defines
+
+    SEASONS ||--o{ CALENDAR_DAYS : contains
+
+    CHURCH_YEARS ||--o{ CALENDAR_DATES : generates
+
+    CALENDAR_DAYS ||--o{ CALENDAR_DATES : materializes
+    CALENDAR_DAYS ||--o{ READING_SETS : has
+    CALENDAR_DAYS ||--o{ CALENDAR_DAY_TAGS : tagged
+
+    CALENDAR_DATES ||--o{ EVENTS : may_have
+
+    READING_SETS ||--o{ READINGS : groups
+
+    READING_TYPES ||--o{ READINGS : categorizes
+
+    PASSAGES ||--o{ READINGS : assigned
+
+    BOOKS ||--o{ PASSAGES : contains
+
+    TAGS ||--o{ CALENDAR_DAY_TAGS : used_in
+
+
+    %% --- Entities ---
+
+    LITURGICAL_CYCLES {
+        bigint id PK
+        string name
+        text description
+    }
+
+    CHURCH_YEARS {
+        bigint id PK
+        string name
+        date start_date
+        date end_date
+        bigint cycle_id FK
+    }
+
+    SEASONS {
+        bigint id PK
+        string name
+        int display_order
+        string liturgical_color
+    }
+
+    CALENDAR_DAYS {
+        bigint id PK
+        string name
+        bigint season_id FK
+        bigint cycle_id FK
+        int week_number
+        int weekday
+        string relative_to
+        int offset_days
+        boolean is_fixed_date
+        int fixed_month
+        int fixed_day
+        int precedence_rank
+    }
+
+    CALENDAR_DATES {
+        bigint id PK
+        bigint calendar_day_id FK
+        bigint church_year_id FK
+        bigint cycle_id FK
+        date date
+    }
+
+    READING_SETS {
+        bigint id PK
+        bigint calendar_day_id FK
+        bigint cycle_id FK
+        string name
+    }
+
+    READINGS {
+        bigint id PK
+        bigint reading_set_id FK
+        bigint reading_type_id FK
+        bigint passage_id FK
+        boolean is_optional
+        int order_index
+    }
+
+    READING_TYPES {
+        bigint id PK
+        string name
+        int display_order
+    }
+
+    PASSAGES {
+        bigint id PK
+        bigint book_id FK
+        int chapter_start
+        int verse_start
+        int chapter_end
+        int verse_end
+        string display_text
+    }
+
+    BOOKS {
+        bigint id PK
+        string name
+        string abbreviation
+        string testament
+    }
+
+    EVENTS {
+        bigint id PK
+        string title
+        date event_date
+        bigint calendar_date_id FK
+    }
+
+    TAGS {
+        bigint id PK
+        string name
+    }
+
+    CALENDAR_DAY_TAGS {
+        bigint calendar_day_id FK
+        bigint tag_id FK
+    }
